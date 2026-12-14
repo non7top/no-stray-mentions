@@ -1,0 +1,91 @@
+name: test
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: scripts (mawk, busybox awk, shellcheck, pre-commit hook)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: make test lint hook
+
+  oracle:
+    name: oracle (release-please parser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: make oracle
+
+  action:
+    name: action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The real run: this repository's own pull requests are checked by the action as it would ship.
+      - name: Check this pull request
+        if: github.event_name == 'pull_request'
+        uses: ./
+
+      - name: Record the starting commit
+        id: start
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Add a commit with a stray mention
+        run: |
+          git -c user.name=ci -c user.email=ci@example.invalid commit --allow-empty -m "fix: write as another character with /ai @Name#id"
+
+      - name: Action must fail on the stray mention
+        id: stray
+        uses: ./
+        continue-on-error: true
+        with:
+          base: ${{ steps.start.outputs.sha }}
+          head: HEAD
+          check-pr-title: "false"
+
+      - name: Record the commit after the stray mention
+        id: mid
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Add a commit whose mention is allowed
+        run: |
+          git -c user.name=ci -c user.email=ci@example.invalid commit --allow-empty -m "fix: thanks @alice" -m "Allow-mention: alice"
+
+      - name: Action must pass on an allowed mention
+        id: allowed
+        uses: ./
+        with:
+          base: ${{ steps.mid.outputs.sha }}
+          head: HEAD
+          check-pr-title: "false"
+
+      - name: Action must fail on a stray pull request title
+        id: title
+        uses: ./
+        continue-on-error: true
+        with:
+          base: ${{ steps.start.outputs.sha }}
+          head: ${{ steps.start.outputs.sha }}
+          pr-title: "feat: thanks @alice"
+
+      - name: Assert the outcomes
+        env:
+          STRAY: ${{ steps.stray.outcome }}
+          ALLOWED: ${{ steps.allowed.outcome }}
+          TITLE: ${{ steps.title.outcome }}
+        run: |
+          echo "stray=$STRAY allowed=$ALLOWED title=$TITLE"
+          [ "$STRAY" = failure ] && [ "$ALLOWED" = success ] && [ "$TITLE" = failure ]
