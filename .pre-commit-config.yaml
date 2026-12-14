@@ -21,7 +21,7 @@ repos:
 
   # release-please derives the version from these messages; `deps` is Dependabot's prefix.
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
