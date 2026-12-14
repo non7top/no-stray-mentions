@@ -1,0 +1,37 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-executables-have-shebangs
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  # release-please derives the version from these messages; `deps` is Dependabot's prefix.
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, test, build, perf, ci, chore, revert, deps]
+
+  - repo: local
+    hooks:
+      - id: no-stray-mentions
+        name: no stray @mentions in the commit message
+        entry: scripts/no-stray-mentions.sh --strip-git-template
+        language: script
+        stages: [commit-msg]
+        always_run: true

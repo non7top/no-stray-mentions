@@ -1,0 +1,47 @@
+name: no-stray-mentions
+description: Fail a pull request when a commit title, a BREAKING CHANGE footer or the pull request title holds an @login mention that GitHub would list as a release contributor.
+author: non7top
+
+branding:
+  icon: at-sign
+  color: gray-dark
+
+inputs:
+  base:
+    description: Exclusive start of the commit range (BASE..HEAD). Defaults to the pull request base commit.
+    required: false
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Inclusive end of the commit range. Defaults to the pull request head commit.
+    required: false
+    default: ${{ github.event.pull_request.head.sha }}
+  check-pr-title:
+    description: Also check the pull request title. Set to "false" to skip it.
+    required: false
+    default: "true"
+  pr-title:
+    description: Pull request title to check. Defaults to the title from the pull_request event.
+    required: false
+    default: ${{ github.event.pull_request.title }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check commit messages for stray @mentions
+      shell: sh
+      env:
+        NSM_BASE: ${{ inputs.base }}
+        NSM_HEAD: ${{ inputs.head }}
+        NSM_CHECK_TITLE: ${{ inputs.check-pr-title }}
+        NSM_TITLE: ${{ inputs.pr-title }}
+        NSM_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        if [ -z "$NSM_BASE" ] || [ -z "$NSM_HEAD" ]; then
+          echo "::error::no-stray-mentions needs a base and a head commit: run it on pull_request events or set the base and head inputs"
+          exit 2
+        fi
+        title=""
+        if [ "$NSM_CHECK_TITLE" = "true" ]; then
+          title=$NSM_TITLE
+        fi
+        exec "$NSM_ACTION_PATH/scripts/check-range.sh" "$NSM_BASE" "$NSM_HEAD" "$title"

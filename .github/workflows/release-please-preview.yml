@@ -1,0 +1,18 @@
+name: release-please-preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    uses: non7top/gh-workflows/.github/workflows/release-please-preview.yml@15b122cf85f2dd4f9b85ceb702dbcd71d314c749 # main
