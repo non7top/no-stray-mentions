@@ -1,0 +1,55 @@
+name: no-stray-mentions
+
+x-labels: &labels
+  local.repo: non7top/no-stray-mentions
+  local.purpose: test and lint runner for the shell scripts
+  local.lifecycle: disposable
+
+x-runner: &runner
+  user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+  working_dir: /src
+  network_mode: none
+  volumes:
+    - .:/src:ro
+  labels: *labels
+
+services:
+  # Debian ships mawk as awk, Alpine ships busybox awk: the script has to run on both.
+  test-debian:
+    <<: *runner
+    image: no-stray-mentions-test-debian
+    build:
+      context: .
+      args:
+        BASE: debian:trixie-slim
+      labels: *labels
+    command: ["sh", "tests/run.sh"]
+
+  test-alpine:
+    <<: *runner
+    image: no-stray-mentions-test-alpine
+    build:
+      context: .
+      args:
+        BASE: alpine:3
+      labels: *labels
+    command: ["sh", "tests/run.sh"]
+
+  hook:
+    <<: *runner
+    image: no-stray-mentions-test-debian
+    command: ["sh", "tests/hook-e2e.sh"]
+
+  # Needs the network for `npm ci`; network_mode bridge avoids creating a compose network.
+  oracle:
+    <<: *runner
+    network_mode: bridge
+    image: node:22-slim
+    environment:
+      HOME: /tmp
+    command: ["sh", "tests/oracle/run.sh"]
+
+  lint:
+    <<: *runner
+    image: no-stray-mentions-test-debian
+    command: ["shellcheck", "scripts/no-stray-mentions.sh", "scripts/check-range.sh", "tests/run.sh", "tests/hook-e2e.sh", "tests/oracle/run.sh"]
