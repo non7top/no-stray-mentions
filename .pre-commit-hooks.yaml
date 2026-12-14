@@ -1,0 +1,7 @@
+- id: no-stray-mentions
+  name: no stray @mentions in the commit message
+  description: Fail when the commit title or a BREAKING CHANGE footer holds an @login mention that would show up as a release contributor.
+  entry: scripts/no-stray-mentions.sh --strip-git-template
+  language: script
+  stages: [commit-msg]
+  always_run: true
