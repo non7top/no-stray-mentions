@@ -3,6 +3,6 @@
   "private": true,
   "description": "Differential test: the check script against release-please's own commit parser and changelog renderer",
   "devDependencies": {
-    "release-please": "17.12.0"
+    "release-please": "17.13.1"
   }
 }
