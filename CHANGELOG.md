@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1](https://github.com/non7top/no-stray-mentions/compare/v1.0.0...v1.0.1) (2026-12-25)
+
+
+### Dependencies
+
+* bump googleapis/release-please-action ([3597b52](https://github.com/non7top/no-stray-mentions/commit/3597b528648a6bd77bcfb8d4e4df978c59d8722e))
+* bump https://github.com/shellcheck-py/shellcheck-py ([a5961d1](https://github.com/non7top/no-stray-mentions/commit/a5961d14092d2fba2467584b38bbe6cf4c252093))
+* bump release-please in /tests/oracle in the npm group ([6389a8e](https://github.com/non7top/no-stray-mentions/commit/6389a8e2a0010bd0ba888dc735317f7be1eced1d))
+
 ## 1.0.0 (2026-12-14)
 
 
